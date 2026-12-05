@@ -1,54 +1,15 @@
 import * as React from "react";
-
-type Theme = "dark" | "light" | "system";
-type ResolvedTheme = "dark" | "light";
-
-type ThemeProviderProps = {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  storageKey?: string;
-  disableTransitionOnChange?: boolean;
-};
-
-type ThemeProviderState = {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-};
-
-const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)";
-const THEME_VALUES: Theme[] = ["dark", "light", "system"];
-
-const ThemeProviderContext = React.createContext<ThemeProviderState | undefined>(undefined);
-
-const isTheme = (value: string | null): value is Theme =>
-  value === null ? false : THEME_VALUES.includes(value as Theme);
-
-const getSystemTheme = (): ResolvedTheme =>
-  window.matchMedia(COLOR_SCHEME_QUERY).matches ? "dark" : "light";
-
-function disableTransitionsTemporarily() {
-  const style = document.createElement("style");
-  style.appendChild(
-    document.createTextNode(
-      "*,*::before,*::after{-webkit-transition:none!important;transition:none!important}",
-    ),
-  );
-  document.head.appendChild(style);
-
-  return () => {
-    window.getComputedStyle(document.body);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        style.remove();
-      });
-    });
-  };
-}
-
-const isEditableTarget = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    target.closest("input, textarea, select, [contenteditable='true']") !== null);
+import type {} from "@/lib/utils/theme";
+import {
+  isTheme,
+  getSystemTheme,
+  disableTransitionsTemporarily,
+  isEditableTarget,
+  COLOR_SCHEME_QUERY_STRING,
+  ThemeProviderContext,
+  type Theme,
+  type ThemeProviderProps,
+} from "@/lib/utils/theme";
 
 export const ThemeProvider = ({
   children,
@@ -93,7 +54,7 @@ export const ThemeProvider = ({
       return undefined;
     }
 
-    const mediaQuery = window.matchMedia(COLOR_SCHEME_QUERY);
+    const mediaQuery = window.matchMedia(COLOR_SCHEME_QUERY_STRING);
     const handleChange = () => {
       applyTheme("system");
     };
@@ -125,9 +86,7 @@ export const ThemeProvider = ({
 
       setThemeState((currentTheme) => {
         const resolvedTheme = currentTheme === "system" ? getSystemTheme() : currentTheme;
-
         const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-
         localStorage.setItem(storageKey, nextTheme);
         return nextTheme;
       });
@@ -178,13 +137,4 @@ export const ThemeProvider = ({
       {children}
     </ThemeProviderContext.Provider>
   );
-};
-
-export const useTheme = () => {
-  const context = React.useContext(ThemeProviderContext);
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-
-  return context;
 };
