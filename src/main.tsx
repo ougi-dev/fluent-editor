@@ -16,7 +16,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-const rootElement = document.getElementById("root")! as HTMLElement;
+const rootElement = document.getElementById("root")! as HTMLDivElement;
 
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
